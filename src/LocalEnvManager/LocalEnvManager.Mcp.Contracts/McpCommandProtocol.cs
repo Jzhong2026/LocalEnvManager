@@ -63,6 +63,15 @@ public sealed record McpEndpointInfo(
 /// <summary>Reference by stable runtime id and/or display name. Name is unique in the UI.</summary>
 public sealed record ProjectRef(string? Name = null, int? Id = null);
 
+public sealed record ProjectListItem(
+	int Id,
+	string Name,
+	string Category,
+	string DeploymentMode,
+	string State,
+	bool HasRunningProcess,
+	string LastMessage);
+
 public sealed record ProjectSummary(
     int Id,
     string Name,

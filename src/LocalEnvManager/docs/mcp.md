@@ -21,8 +21,8 @@ ephemeral port and token. The bridge can use a different file via
 
 | Tool | Purpose |
 |---|---|
-| `list_projects` | List configured projects, category, mode, state, running flag. |
-| `get_project_status` | One project's state, last message, latest log snippet. |
+| `list_projects` | One entry per project with `id`, `name`, `category`, `deploymentMode`, `state`, `hasRunningProcess`, and a single-line `lastMessage` of up to 160 characters. |
+| `get_project_status` | Look up the ID or name from the list to get paths, branch, full last message, and latest log snippet alongside the project state. |
 | `get_project_logs` | Recent in-memory stdout/stderr/lifecycle lines (default 200). |
 | `run_project` | Run one project (dependencies included by default), wait up to `timeoutSeconds` (default 600). |
 | `stop_project` | Stop a running uvicorn / PowerShell process. |

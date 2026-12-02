@@ -246,8 +246,27 @@ public sealed class McpCommandServer : IHandle<ConsoleLineMessage>,
         }
     }
 
-    private Task<List<ProjectSummary>> ListProjectsAsync()
-        => OnUiAsync(() => _catalog.Projects.Select(ToSummary).ToList());
+	private Task<List<ProjectListItem>> ListProjectsAsync()
+		=> OnUiAsync(() => _catalog.Projects.Select(p => new ProjectListItem(
+			_catalog.GetProjectId(p), p.Name, GetCategoryName(p), p.DeploymentModeDisplay,
+			p.LastRunState.ToString(), p.HasRunningProcess, GetListMessage(p))).ToList());
+
+	private static string GetListMessage(ManagedProject project)
+	{
+		const int maxLength = 160;
+		var lines = project.LastExecutionMessage.AsSpan().Trim().EnumerateLines();
+		if (!lines.MoveNext()) return string.Empty;
+		var headline = lines.Current.TrimEnd();
+
+		// A successful build can be followed by a failed copy or app pool restart.
+		if (project.LastRunState == ExecutionState.Failed && lines.MoveNext())
+			return "执行失败，详见 get_project_status。";
+
+		if (headline.Length <= maxLength) return headline.ToString();
+		var length = maxLength - 1;
+		if (char.IsHighSurrogate(headline[length - 1])) length--;
+		return string.Concat(headline[..length], "…");
+	}
 
     private async Task<ProjectSummary> GetProjectStatusAsync(
         McpCommandRequest request,
@@ -409,16 +428,17 @@ public sealed class McpCommandServer : IHandle<ConsoleLineMessage>,
         return null;
     }
 
+	private string GetCategoryName(ManagedProject project)
+		=> _catalog.Categories.FirstOrDefault(c => c.Projects.Contains(project))?.Name ?? string.Empty;
+
     private ProjectSummary ToSummary(ManagedProject project)
     {
         var id = _catalog.GetProjectId(project);
-        var category = _catalog.Categories
-            .FirstOrDefault(candidate => candidate.Projects.Contains(project))?.Name ?? string.Empty;
 
         return new ProjectSummary(
             id,
             project.Name,
-            category,
+			GetCategoryName(project),
             project.DeploymentModeDisplay,
             project.SourcePath,
             project.TargetPath,

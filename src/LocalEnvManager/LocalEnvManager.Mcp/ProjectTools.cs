@@ -13,7 +13,7 @@ namespace LocalEnvManager.Mcp;
 public static class ProjectTools
 {
     [McpServerTool(Name = "list_projects")]
-    [Description("List every project configured in LocalEnvManager, including category, deployment mode, state and running-process flag.")]
+	[Description("List project IDs, names, categories, deployment modes, states, running-process flags and one-line results. Use get_project_status for paths and full results, or get_project_logs for output.")]
     public static Task<string> ListProjects(CancellationToken cancellationToken)
         => CallAsync(McpCommandProtocol.ListProjects, null, cancellationToken);
 
